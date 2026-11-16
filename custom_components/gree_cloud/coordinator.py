@@ -30,6 +30,21 @@ _RECONNECT_MODULE = __name__.rsplit(".", 1)[0]  # custom_components.gree_cloud
 from .const import (
     DISPATCH_DEVICE_DISCOVERED,
     DOMAIN,
+    HWHP_PROP_HOLIDAY_CYCLE,
+    HWHP_PROP_HOLIDAY_REMAIN,
+    HWHP_PROP_DISINFECT_CYCLE,
+    HWHP_PROP_DISINFECT_HOUR,
+    HWHP_PROP_DISINFECT_REMAIN,
+    HWHP_PROP_ECO1_ENABLE,
+    HWHP_PROP_ECO1_END_HR,
+    HWHP_PROP_ECO1_END_MIN,
+    HWHP_PROP_ECO1_START_HR,
+    HWHP_PROP_ECO1_START_MIN,
+    HWHP_PROP_ECO2_ENABLE,
+    HWHP_PROP_ECO2_END_HR,
+    HWHP_PROP_ECO2_END_MIN,
+    HWHP_PROP_ECO2_START_HR,
+    HWHP_PROP_ECO2_START_MIN,
     HWHP_PROP_POW_CONSUMP,
     HWHP_PROP_SET_TEM_DEC,
     HWHP_PROP_SET_TEM_INT,
@@ -52,6 +67,7 @@ from .const import (
     HWHP_PROP_OUT_EXCHANGER_TEMP,
     HWHP_PROP_OUTDOOR_TEMP,
     HWHP_PROP_PUMP,
+    HWHP_PROP_WMOD,
     HWHP_PROP_WSTATE,
     MAX_ERRORS,
     POOL_MODEL_ID,
@@ -76,6 +92,7 @@ from .const import (
     PROP_COMPRESSOR_FREQ,
     PROP_COMPRESSOR_TEMP,
     PROP_ENERGY_TOTAL,
+    PROP_FIRMWARE_VERSION,
     PROP_OUTDOOR_TEMP,
     PROP_POWER_REDUCE_GEAR,
     PROP_POWER_REDUCE_TYPE,
@@ -91,14 +108,17 @@ _LOGGER = logging.getLogger(__name__)
 _STANDARD_PROPS: list[str] = [x.value for x in Props]
 
 # Hot Water Heat Pump (HWHP) keys. A unit is a HWHP when it reports ``WatTmp``;
-# only then is it asked for the rest of these.
+# only then is it asked for the rest of these. PROP_FIRMWARE_VERSION (``ver``)
+# is asked of HWHP units only, so the AC request stays as short as upstream's.
 _HWHP_BASE_PROPS = [
     HWHP_PROP_WATER_TEMP,
     HWHP_PROP_SET_TEM_INT,
     HWHP_PROP_SET_TEM_DEC,
     HWHP_PROP_WSTATE,
+    HWHP_PROP_WMOD,
     HWHP_PROP_POW_CONSUMP,
-    HWHP_PROP_WATER_PERCENT,
+    HWHP_PROP_WATER_PERCENT,  # same key as HWHP_PROP_CAPACITY
+    PROP_FIRMWARE_VERSION,
 ]
 _HWHP_DETAIL_PROPS = [
     HWHP_PROP_BOTTOM_TEMP,
@@ -117,6 +137,22 @@ _HWHP_DETAIL_PROPS = [
     *HWHP_ERROR_PROPS,
     HWHP_PROP_COMPRESSOR,
     *(prop for number in HWHP_TIMERS for prop in hwhp_timer_props(number)),
+    # Fork additions: eco windows, holiday and disinfect settings.
+    HWHP_PROP_HOLIDAY_CYCLE,
+    HWHP_PROP_HOLIDAY_REMAIN,
+    HWHP_PROP_DISINFECT_CYCLE,
+    HWHP_PROP_DISINFECT_HOUR,
+    HWHP_PROP_DISINFECT_REMAIN,
+    HWHP_PROP_ECO1_ENABLE,
+    HWHP_PROP_ECO1_START_HR,
+    HWHP_PROP_ECO1_START_MIN,
+    HWHP_PROP_ECO1_END_HR,
+    HWHP_PROP_ECO1_END_MIN,
+    HWHP_PROP_ECO2_ENABLE,
+    HWHP_PROP_ECO2_START_HR,
+    HWHP_PROP_ECO2_START_MIN,
+    HWHP_PROP_ECO2_END_HR,
+    HWHP_PROP_ECO2_END_MIN,
 ]
 
 # Extra properties reported by AC units, surfaced by the sensor platform. The
